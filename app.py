@@ -218,20 +218,25 @@ st.set_page_config(page_title="TrustLens — Privacy Firewall", page_icon="🛡�
 st.title("🛡️ TrustLens — AI Privacy Firewall (Streamlit)")
 st.caption("Detects PII, redacts secrets, classifies risk, and logs scans before forwarding to Gemini.")
 
-with st.sidebar:
-    st.header("Configuration")
-    gemini_key = st.text_input(
-        "GEMINI_API_KEY",
-        value=os.getenv("GEMINI_API_KEY", st.secrets.get("GEMINI_API_KEY", "") if hasattr(st, "secrets") else ""),
-        type="password",
-    )
-    model_name = st.selectbox("Gemini Model", ["gemini-2.5-flash", "gemini-2.5-pro"], index=0)
-    mongo_uri = st.text_input(
-        "MONGO_URI (optional)",
-        value=os.getenv("MONGO_URI", st.secrets.get("MONGO_URI", "") if hasattr(st, "secrets") else ""),
-        type="password",
-        help="Leave blank to use local SQLite audit logs.",
-    )
+
+# ==========================================
+# HIDDEN CONFIGURATION
+# ==========================================
+
+def get_config(key, default=""):
+    try:
+        return st.secrets.get(key, os.getenv(key, default))
+    except Exception:
+        return os.getenv(key, default)
+
+
+# Load credentials securely without displaying them in UI
+gemini_key = get_config("GEMINI_API_KEY")
+mongo_uri = get_config("MONGO_URI")
+
+# Fixed model selection (no configuration controls)
+model_name = "gemini-2.5-flash"
+
 
 sample_prompt = (
     "Hi Gemini, my email is john@gmail.com, Password: Admin@123, "
